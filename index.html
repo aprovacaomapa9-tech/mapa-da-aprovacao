@@ -966,8 +966,18 @@ document.querySelectorAll('[data-lista="entrega"]').forEach(ul => {
   ul.innerHTML = ENTREGA.map(([t, d]) => `<li>${CHECK}<span><b>${t}</b><small>${d}</small></span></li>`).join('');
 });
 
+// UTMs: guarda os parâmetros de origem da visita e os repassa ao checkout
+function urlCheckout() {
+  const url = new URL(OFERTA.checkoutUrl);
+  let guardados = {};
+  try { guardados = JSON.parse(sessionStorage.getItem('utms-mapa') || '{}'); } catch (e) {}
+  new URLSearchParams(location.search).forEach((v, k) => { if (/^(utm_|src$|sck$|fbclid$)/.test(k)) guardados[k] = v; });
+  try { sessionStorage.setItem('utms-mapa', JSON.stringify(guardados)); } catch (e) {}
+  Object.entries(guardados).forEach(([k, v]) => url.searchParams.set(k, v));
+  return url.toString();
+}
 // Checkout
-document.querySelectorAll('[data-checkout]').forEach(a => { if (OFERTA.checkoutUrl) { a.href = OFERTA.checkoutUrl; a.rel = 'noopener'; } else { a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
+document.querySelectorAll('[data-checkout]').forEach(a => { if (OFERTA.checkoutUrl) { a.href = urlCheckout(); a.rel = 'noopener'; } else { a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
 
 // Selo de garantia
 let seloN = 0;
